@@ -1,0 +1,17 @@
+# MANSOOR: 11 single-execution tasks + calibration task 12 (cyclic, D = 18)
+# Critical path 112 (2-4-6-8-10-11)
+
+# Zone: task 1 must start before task 3 (both are sources).
+# Blocking if start_3 occurs first.
+RULE zone_1_3:  start_1 if not started(3)
+
+# Tool shared by tasks 1 and 5, recalibrated by task 12 after every use.
+RESOURCE tool:
+    holds { 1 -> 1, 5 -> 5 }
+    recalibrate 12
+    cycles 2
+
+# Robot: taken by task 6 and held until task 10 is done; also used by task 7.
+# Circular wait if 6 takes the robot before 7 has started:
+# 10 needs 9, 9 needs 7, 7 needs the robot.
+RESOURCE robot: holds { 6 -> 10, 7 -> 7 }

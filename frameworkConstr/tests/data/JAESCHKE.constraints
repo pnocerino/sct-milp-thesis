@@ -1,0 +1,10 @@
+# JAESCHKE - Appendix A.3 of constraint_language_spec.md (recalibration task 10, cyclic)
+# Hand-written model: Week6\TEST\JAESCHKE\JAESCHKE.wmod (DynConstr_1 = fixture, DynConstr_2 = robot)
+
+RESOURCE fixture:
+    holds { 5 -> 8, 7 -> 7 }
+    recalibrate 10
+    cycles 2
+
+RESOURCE robot:
+    holds { 6 -> 9, 8 -> 8 }

@@ -1,0 +1,10 @@
+# BOWMAN8 - Appendix A.2 of constraint_language_spec.md (calibration task 9, cyclic)
+# Hand-written model: Week6\TEST\BOWMAN8\BOWMAN8.wmod (DynConstr_1 = fixture, DynConstr_2 = tool)
+
+RESOURCE fixture:
+    holds { 3 -> 5, 4 -> 6, 9 -> 9 }
+
+RESOURCE tool:
+    holds { 5 -> 5, 6 -> 6 }
+    recalibrate 9
+    cycles 2

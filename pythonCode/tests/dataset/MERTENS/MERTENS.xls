@@ -1,0 +1,4 @@
+Edge <source, event, target>	Automaton	Guard expression	Guard size
+
+<S0, start_2, S2>	DynConstr_2	FALSE	1
+<S0, start_2, S1>	T2	DynConstr_1_curr != S0	1

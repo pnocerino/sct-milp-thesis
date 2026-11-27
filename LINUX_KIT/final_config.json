@@ -1,0 +1,70 @@
+{
+  "_doc": "Parameters of LINUX_KIT/final_pipeline.py (decisions set on 26/11/2026, after the pilot of 25/11 and the probe of 26/11). No key of 'decisions' may be null. instances_per_base: TOTAL instances of a base, split between the families in the order of 'families' (forced takes the odd one: 3 = forced 2 + mixed 1, 4 = 2 + 2, 2 = 1 + 1). Accepted and hard instances both count in the quota (hard_counts_in_quota true, hard_per_family >= the largest family quota, so no hard_extra) and both get the MILP runs (milp_hard_policy keep). max_candidates: candidates per base, both families together, by the number of tasks (an entry with the name of a base wins). max_states must be 'none' (the uncontrolled states are no longer counted). milp.time_limit_s null: no TimeLimit (the WorkLimit decides). milp.seed_blocks: the runs of an earlier block are taken first; inside a block the larger instances first. The thresholds of check 6 (GEN_MIN_GAP, GEN_MIN_CHOICE_GAP, GEN_CHECK6_WORK_LIMIT = 800: V1 strengthen 1, presolve default, seed 0, Threads 1, no TimeLimit) and the mixed policy are read from config/campaign.cfg, as before. MODE=pilot and MODE=smoke override 'decisions' and 'milp' with their own section.",
+
+  "excluded_bases": {
+    "MUKHERJE": "synthesis over 100 GB on a machine with 121 GB",
+    "ARC111": "synthesis over 100 GB on a machine with 121 GB",
+    "SCHOLL": "synthesis over 100 GB on a machine with 121 GB",
+    "BARTHOLD": "guard check / V4 timed out (PARTITIONBDD and MONOLITHICBDD), pilot 25/11",
+    "BARTHOL2": "no solution in 20000 Work with V1/V4/V5/V6 (probe 26/11)",
+    "WEE-MAG": "no variant closes in 20000 Work (probe)",
+    "LUTZ3": "no variant closes in 20000 Work (probe)"
+  },
+  "algorithm_by_base": {"default": "MONOLITHICBDD", "PARTITIONBDD": ["WEE-MAG", "BARTHOLD", "BARTHOL2"]},
+  "algorithm_fallback": true,
+  "no_monolithic_fallback_above_tasks": 100,
+  "java_options": "-Xmx32g -Xss4g",
+  "synth_workers": 2,
+  "families": ["forced", "mixed"],
+  "per_family": 2,
+
+  "decisions": {
+    "max_states": "none",
+    "instances_per_base": {
+      "TONGE70": 3, "ARC83": 3, "LUTZ2": 3, "WARNECKE": 3, "KILBRID": 3, "HAHN": 3,
+      "HESKIA": 4, "BUXEY": 4, "GUNTHER": 4, "SAWYER30": 4, "LUTZ1": 4, "MITCHELL": 4, "ROSZIEG": 4,
+      "MERTENS": 2, "BOWMAN8": 2, "JAESCHKE": 2, "MANSOOR": 2, "JACKSON": 2
+    },
+    "hard_per_family": 2,
+    "hard_counts_in_quota": true,
+    "bdd_timeout_s": 43200,
+    "max_candidates": {"up_to_70_tasks": 60, "over_70_tasks": 10},
+    "milp_hard_policy": "keep"
+  },
+
+  "milp": {
+    "variants": ["V1", "V2", "V3", "V4", "V5", "V6"],
+    "presolve": ["default", "0"],
+    "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "seed_blocks": [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]],
+    "work_limit": 10000,
+    "time_limit_s": null,
+    "threads": 1,
+    "workers": 14
+  },
+
+  "pilot": {
+    "decisions": {
+      "max_states": "none",
+      "hard_per_family": 1,
+      "hard_counts_in_quota": false,
+      "bdd_timeout_s": 14400,
+      "max_candidates": {"default": 8},
+      "milp_hard_policy": "keep"
+    },
+    "milp": {"seeds": [0], "seed_blocks": [[0]], "work_limit": 200}
+  },
+
+  "smoke": {
+    "bases": ["MERTENS", "JACKSON"],
+    "decisions": {
+      "instances_per_base": {"MERTENS": 1, "JACKSON": 1},
+      "hard_per_family": 1,
+      "bdd_timeout_s": 600,
+      "max_candidates": {"default": 60}
+    },
+    "milp": {"presolve": ["default", "0"], "seeds": [0], "seed_blocks": [[0]], "work_limit": 200}
+  },
+
+  "estimate": {"efficiency": 0.9, "ram_fraction": 0.85, "ram_gb_machine": 121}
+}

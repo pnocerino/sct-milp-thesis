@@ -1,0 +1,14 @@
+Bases of instances/salbp left out of the final campaign (LINUX_KIT/final_config.json, "excluded_bases"):
+
+MUKHERJE   94 tasks   synthesis over 100 GB on a machine with 121 GB
+ARC111    111 tasks   synthesis over 100 GB on a machine with 121 GB
+SCHOLL    297 tasks   synthesis over 100 GB on a machine with 121 GB
+BARTHOLD  148 tasks   guard check / V4 timed out (PARTITIONBDD and MONOLITHICBDD), pilot 25/11
+BARTHOL2  148 tasks   no solution in 20000 Work with V1/V4/V5/V6 (probe 26/11)
+WEE-MAG    75 tasks   no variant closes in 20000 Work (probe)
+LUTZ3      89 tasks   no variant closes in 20000 Work (probe)
+
+The other 18 bases are generated, with these instances per base (56 in all):
+3: TONGE70 ARC83 LUTZ2 WARNECKE KILBRID HAHN
+4: HESKIA BUXEY GUNTHER SAWYER30 LUTZ1 MITCHELL ROSZIEG
+2: MERTENS BOWMAN8 JAESCHKE MANSOOR JACKSON

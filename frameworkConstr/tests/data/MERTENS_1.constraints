@@ -1,0 +1,9 @@
+# MERTENS_1 - Appendix A.1 of constraint_language_spec.md (calibration task 8, cyclic)
+# Hand-written model: Week6\TEST\MERTENS_1\MERTENS_1.wmod (DynConstr_2 = zone, DynConstr_1 = tool)
+
+RULE zone:  start_7 if not started(2)
+
+RESOURCE tool:
+    holds { 3 -> 3, 7 -> 7 }
+    recalibrate 8
+    cycles 2
