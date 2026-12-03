@@ -1,113 +1,113 @@
 ﻿# CAMPAIGN
 
-Codice per riprodurre la campagna sperimentale della tesi *Optimization of Assembly Scheduling Using SCT and MILP*.
-A partire dalle istanze SALBP genera istanze di scheduling con vincoli (automi e supervisory control theory),
-ne sintetizza guardie, supervisori e precedenze con Supremica, e risolve le varianti V1-V6 del modello MILP con Gurobi.
+Code to reproduce the experimental campaign of the thesis *Optimization of Assembly Scheduling Using SCT and MILP*.
+Starting from the SALBP instances, it generates scheduling instances with constraints (automata and supervisory control theory),
+synthesizes their guards, supervisors and precedences with Supremica, and solves variants V1-V6 of the MILP model with Gurobi.
 
-Il repository contiene solo i file usati da `LINUX_KIT/final_pipeline.sh` (modalità `full` e `smoke`) e gli unit
-test. `.gitignore` è una lista di inclusione: tutto è ignorato tranne i file elencati.
+The repository contains only the files used by `LINUX_KIT/final_pipeline.sh` (`full` and `smoke` modes) and the unit
+tests. `.gitignore` is an allow-list: everything is ignored except the listed files.
 
-## Struttura
+## Structure
 
-| Cartella | Contenuto |
+| Folder | Contents |
 |---|---|
-| `LINUX_KIT/` | la pipeline: `final_pipeline.sh`, `final_pipeline.py`, `milp_scheduler.py`, `final_config.json` (parametri della campagna), `EXCLUDED_BASES.txt` |
-| `campaign/` | generazione dei candidati, controlli di accettazione, preparazione delle istanze, run MILP |
-| `frameworkConstr/` | linguaggio dei vincoli e traduzione in automi |
-| `pythonCode/sct_milp/` | modello MILP, lettura di automi e guardie, validatore delle soluzioni |
-| `tools/guards_cli/` | script che chiamano Supremica (BDD) e il tool a riga di comando di Waters |
-| `config/campaign.cfg` | percorsi di Supremica e Java e impostazioni lette dal codice |
-| `instances/` | dati di input (grafi SALBP in `salbp/`; `extended/` e `constraints/` sono usati solo dai test) |
+| `LINUX_KIT/` | the pipeline: `final_pipeline.sh`, `final_pipeline.py`, `milp_scheduler.py`, `final_config.json` (campaign parameters), `EXCLUDED_BASES.txt` |
+| `campaign/` | candidate generation, acceptance checks, instance preparation, MILP runs |
+| `frameworkConstr/` | constraint language and translation into automata |
+| `pythonCode/sct_milp/` | MILP model, reading of automata and guards, solution validator |
+| `tools/guards_cli/` | scripts that call Supremica (BDD) and the Waters command-line tool |
+| `config/campaign.cfg` | Supremica and Java paths and settings read by the code |
+| `instances/` | input data (SALBP graphs in `salbp/`; `extended/` and `constraints/` are used only by the tests) |
 
-## Dipendenze esterne
+## External dependencies
 
-| Dipendenza | Versione | Note |
+| Dependency | Version | Notes |
 |---|---|---|
-| Python | 3.14.3 | versione con cui il codice è stato sviluppato |
-| gurobipy | 13.0.2 | serve una **licenza Gurobi propria** (non inclusa). Il Work è confrontabile solo con la stessa versione di Gurobi |
+| Python | 3.14.3 | version the code was developed with |
+| gurobipy | 13.0.2 | requires **your own Gurobi license** (not included). Work is comparable only with the same Gurobi version |
 | networkx | 3.6.1 | |
-| pytest | 9.1.1 | solo per i test |
-| Java | 8 (1.8.0_471) | serve `jjs` (Nashorn). Nashorn esiste nei JDK fino al 14: lo script cerca anche un JDK 11 con `jjs`. La versione usata da una run è registrata in `run_manifest.json` |
-| Supremica / Waters | 2.7.1 | **non inclusa** (vedi sotto) |
+| pytest | 9.1.1 | only for the tests |
+| Java | 8 (1.8.0_471) | requires `jjs` (Nashorn). Nashorn exists in JDKs up to 14: the script also looks for a JDK 11 with `jjs`. The version used by a run is recorded in `run_manifest.json` |
+| Supremica / Waters | 2.7.1 | **not included** (see below) |
 
-**Supremica.** È l'IDE Waters/Supremica, sviluppato alla University of Waikato e alla Chalmers University of
-Technology. Va ottenuta separatamente, nella versione 2.7.1, dalla distribuzione di Waters/Supremica o dai suoi
-autori; questo repository non contiene un indirizzo di download verificato. Serve la cartella `waters/` che contiene
-`Supremica.jar`. La versione con cui è stato sviluppato il codice si riconosce dagli SHA-256:
+**Supremica.** It is the Waters/Supremica IDE, developed at the University of Waikato and at Chalmers University of
+Technology. It must be obtained separately, in version 2.7.1, from the Waters/Supremica distribution or from its
+authors; this repository does not contain a verified download address. The `waters/` folder containing
+`Supremica.jar` is required. The version the code was developed with can be identified by the SHA-256 hashes:
 
 ```
 93d802fdd5a853d1bc7d806f32db6537cacca8e97907b5d07f8cbea8d60d7c3d  Supremica.jar
 5800903c79f1c7ca8cb03b65832e4c0a42051a42d9d8628dfa3c8a1ab596c233  SupremicaLib.jar
 ```
 
-## Installazione (Linux)
+## Installation (Linux)
 
 ```bash
-git clone <repository> CAMPAIGN && cd CAMPAIGN
+git clone https://github.com/pnocerino/sct-milp-thesis.git CAMPAIGN && cd CAMPAIGN
 python3 -m venv ../venv && source ../venv/bin/activate
 pip install gurobipy==13.0.2 networkx==3.6.1 pytest==9.1.1
-export GRB_LICENSE_FILE=/percorso/gurobi.lic      # non serve se la licenza è in ~/gurobi.lic
-export SUPREMICA_HOME=/percorso/supremica/waters  # cartella con Supremica.jar
-export JJS=/percorso/jdk/bin/jjs                  # non serve se jjs è nel PATH o in ~/jdk-11*/bin
+export GRB_LICENSE_FILE=/path/to/gurobi.lic      # not needed if the license is in ~/gurobi.lic
+export SUPREMICA_HOME=/path/to/supremica/waters  # folder containing Supremica.jar
+export JJS=/path/to/jdk/bin/jjs                  # not needed if jjs is in the PATH or in ~/jdk-11*/bin
 ```
 
-A ogni avvio `final_pipeline.sh` scrive `SUPREMICA_HOME`, `JJS` e `JAVA` nelle righe corrispondenti di
-`config/campaign.cfg` (il file è versionato: su una macchina con percorsi diversi risulta quindi modificato).
-`JAVA` è per default il `java` della cartella di `jjs`. La variabile `PYTHON` sceglie l'interprete (default `python3`).
+At every start `final_pipeline.sh` writes `SUPREMICA_HOME`, `JJS` and `JAVA` into the corresponding lines of
+`config/campaign.cfg` (the file is under version control: on a machine with different paths it therefore shows up as modified).
+`JAVA` defaults to the `java` in the folder of `jjs`. The variable `PYTHON` selects the interpreter (default `python3`).
 
-## Esecuzione
+## Running
 
 ```bash
-bash LINUX_KIT/final_pipeline.sh smoke 2     # prova breve: MERTENS e JACKSON, 1 istanza per base, V1-V6, WorkLimit 200
-bash LINUX_KIT/final_pipeline.sh full        # campagna completa; secondo argomento: processi MILP (default 14)
+bash LINUX_KIT/final_pipeline.sh smoke 2     # short test: MERTENS and JACKSON, 1 instance per base, V1-V6, WorkLimit 200
+bash LINUX_KIT/final_pipeline.sh full        # full campaign; second argument: MILP processes (default 14)
 ```
 
-Lo script avvia la pipeline in background (`setsid nohup`) e termina. I parametri sono in
-`LINUX_KIT/final_config.json` (basi, quote, timeout, memoria Java, varianti, seed, WorkLimit) e in
-`config/campaign.cfg` (soglie e WorkLimit del check 6). Con la configurazione inclusa, ogni JVM di sintesi può usare
-fino a 32 GB (`java_options`) e due basi sono sintetizzate in parallelo. La variabile d'ambiente
-`FINAL_JAVA_OPTIONS`, se impostata, sostituisce `java_options`.
+The script starts the pipeline in the background (`setsid nohup`) and exits. The parameters are in
+`LINUX_KIT/final_config.json` (bases, quotas, timeouts, Java memory, variants, seed, WorkLimit) and in
+`config/campaign.cfg` (thresholds and WorkLimit of check 6). With the included configuration, each synthesis JVM can use
+up to 32 GB (`java_options`) and two bases are synthesized in parallel. The environment variable
+`FINAL_JAVA_OPTIONS`, if set, replaces `java_options`.
 
-Avanzamento (con `ROOT` = `smoke` o `full`):
+Progress (with `ROOT` = `smoke` or `full`):
 
 ```bash
-tail -f ROOT/logs/pipeline.log          # generazione, sintesi, accodamento delle run
-tail -f ROOT/results/progress.log       # una riga per run MILP finita
-ls ROOT/results/running/                # run in corso
+tail -f ROOT/logs/pipeline.log          # generation, synthesis, queuing of the runs
+tail -f ROOT/results/progress.log       # one line per finished MILP run
+ls ROOT/results/running/                # runs in progress
 ```
 
-## Stop e ripresa
+## Stop and resume
 
-| Cosa | Comando | Effetto |
+| Action | Command | Effect |
 |---|---|---|
-| Stop pulito | `touch ROOT/STOP` | non parte nessun nuovo candidato o run MILP; ciò che è in corso finisce. Uscita 3 |
-| Stop immediato | `kill -TERM "$(cat ROOT/final_pipeline.pid)"` | JVM e processi MILP vengono terminati; i passi interrotti non lasciano risultati. Uscita 143 |
-| Ripresa | lo stesso comando di avvio | il file `STOP` viene rimosso; ciò che è completo viene saltato, il resto rifatto |
+| Clean stop | `touch ROOT/STOP` | no new candidate or MILP run is started; whatever is in progress finishes. Exit code 3 |
+| Immediate stop | `kill -TERM "$(cat ROOT/final_pipeline.pid)"` | JVMs and MILP processes are terminated; interrupted steps leave no results. Exit code 143 |
+| Resume | the same start command | the `STOP` file is removed; what is complete is skipped, the rest is redone |
 
-Non usare `kill -9` sul processo principale: i processi figli resterebbero attivi.
+Do not use `kill -9` on the main process: the child processes would remain active.
 
-## Dove finiscono i risultati
+## Where the results go
 
-Tutto in `CAMPAIGN/<modalità>/` (`full/` o `smoke/`), ignorata da git.
+Everything in `CAMPAIGN/<mode>/` (`full/` or `smoke/`), ignored by git.
 
-| Percorso | Contenuto |
+| Path | Contents |
 |---|---|
-| `run_manifest.json` | parametri, versioni, SHA-256 di codice e configurazione, macchina; una voce per ogni ripresa |
-| `forced/`, `mixed/` | una cartella per candidato: istanza, automi, guardie, supervisori, precedenze, record |
-| `campaign_report.md` | istanze richieste e ottenute per base |
-| `stage_1_summary.csv` … `stage_4_summary.csv` | riepiloghi per fase |
-| `results/results_forced.csv`, `results/results_mixed.csv` | una riga per run MILP (separatore `;`, decimali con la virgola) |
-| `results/<famiglia>/<istanza>/` | record JSON delle run (con le traiettorie), log di Gurobi, rilassamenti lineari |
-| `logs/` | log della pipeline e delle singole istanze |
+| `run_manifest.json` | parameters, versions, SHA-256 of code and configuration, machine; one entry for each resume |
+| `forced/`, `mixed/` | one folder per candidate: instance, automata, guards, supervisors, precedences, records |
+| `campaign_report.md` | instances requested and obtained per base |
+| `stage_1_summary.csv` … `stage_4_summary.csv` | per-stage summaries |
+| `results/results_forced.csv`, `results/results_mixed.csv` | one row per MILP run (separator `;`, decimal comma) |
+| `results/<family>/<instance>/` | JSON records of the runs (with the trajectories), Gurobi logs, linear relaxations |
+| `logs/` | logs of the pipeline and of the individual instances |
 
-Una cartella di risultati va ripresa con la stessa configurazione MILP con cui è stata creata. Per una campagna nuova
-usare una cartella `full/` che non esiste.
+A results folder must be resumed with the same MILP configuration it was created with. For a new campaign,
+use a `full/` folder that does not exist.
 
-## Test
+## Tests
 
-Dalla cartella `CAMPAIGN`, con venv, licenza Gurobi e `config/campaign.cfg` che punta a Supremica e Java
-(i test usano il file così com'è: modificare le righe `SUPREMICA_HOME`, `JJS`, `JAVA`, oppure lanciare prima lo smoke,
-che le scrive):
+From the `CAMPAIGN` folder, with the venv, a Gurobi license and a `config/campaign.cfg` that points to Supremica and Java
+(the tests use the file as it is: edit the lines `SUPREMICA_HOME`, `JJS`, `JAVA`, or run the smoke test first,
+which writes them):
 
 ```bash
 python3 -m pytest frameworkConstr/tests -q -p no:cacheprovider
@@ -115,6 +115,6 @@ python3 -m pytest pythonCode/tests -q -p no:cacheprovider
 python3 -m pytest campaign/tests -q -p no:cacheprovider
 ```
 
-Una parte dei test esegue Supremica e Gurobi. Alcuni test risultano saltati perché richiedono dati che non fanno
-parte del repository: `campaign/tests/test_v5.py` e `campaign/tests/test_v6.py` (un'istanza di una campagna
-precedente) e un test di `pythonCode/tests/test_batch.py` (un log di riferimento).
+Some of the tests run Supremica and Gurobi. Some tests are reported as skipped because they require data that is not
+part of the repository: `campaign/tests/test_v5.py` and `campaign/tests/test_v6.py` (an instance from a previous
+campaign) and one test of `pythonCode/tests/test_batch.py` (a reference log).
